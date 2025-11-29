@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title> – Operações Interativas</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,0.08);
+      --text: #eef1f7;
+      --accent: #6df0ff;
+      --accent2: #f58aef;
+      --muted: #b7c0d5;
+    }
+    * { box-sizing: border-box }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 80% -200px, #2a1c50 0, transparent 55%),
+        radial-gradient(900px 400px at -10% 50%, #0d3a47 0, transparent 50%),
+        linear-gradient(180deg, #0b1020, #0b1020);
+    }
+    header {
+      padding: 28px 24px 10px;
+      text-align: center;
+    }
+    .title {
+      font-size: 28px;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      display: inline-block;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .subtitle { color: var(--muted); margin-top: 8px; font-size: 14px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      padding: 18px 24px 0;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--panel);
+      min-height: 180px;
+      cursor: pointer;
+      transform: translateZ(0);
+    }
+    .card:before { /* glow */
+      content: "";
+      position: absolute; inset: -2px;
+      background: linear-gradient(120deg, rgba(109,240,255,0.15), rgba(245,138,239,0.15));
+      filter: blur(12px);
+      opacity: 0; transition: opacity .3s ease;
+      pointer-events: none;
+    }
+    .card:hover:before { opacity: 1; }
+    .card .bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      filter: saturate(1.15) brightness(0.9);
+      opacity: 0.6;
+    }
+    .card .content {
+      position: relative; z-index: 2; padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .card h3 { margin: 0 0 4px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .panel {
+      max-width: 1080px; margin: 18px auto; padding: 16px 24px;
+      background: var(--panel); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; display: none;
+    }
+    .panel.active { display: block; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row > div { background: rgba(255,255,255,0.06); padding: 12px; border-radius: 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, select, button, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      font-size: 14px;
+    }
+    button { cursor: pointer; background: linear-gradient(90deg, var(--accent), var(--accent2)); border: none; }
+    .out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; }
+
+    .grid .card:nth-child(1) .bg { background-image: url('https://images.unsplash.com/photo-1506784983871-8e87a2b1613e?q=80&w=1400&auto=format&fit=crop'); }
+    .grid .card:nth-child(2) .bg { background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1400&auto=format&fit=crop'); }
+    .grid .card:nth-child(3) .bg { background-image: url('https://images.unsplash.com/photo-1605902711622-cfb43c0f16e0?q=80&w=1400&auto=format&fit=crop'); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">Operações Interativas</div>
+    <div class="subtitle">Clique em um cartão para abrir a operação. Visual moderno com fotos.</div>
+  </header>
+
+  <section class="grid">
+    <article class="card" data-panel="conv">
+      <div class="bg" aria-hidden="true"></div>
+      <div class="content">
+        <h3>Conversões</h3>
+        <p>Decimal, binário e hexadecimal – tudo rápido.</p>
+      </div>
+    </article>
+    <article class="card" data-panel="logic">
+      <div class="bg" aria-hidden="true"></div>
+      <div class="content">
+        <h3>Lógica Booleana</h3>
+        <p>AND, OR e NOT com visual imediato.</p>
+      </div>
+    </article>
+    <article class="card" data-panel="sec">
+      <div class="bg" aria-hidden="true"></div>
+      <div class="content">
+        <h3>Segurança</h3>
+        <p>SHA-256 e AES-GCM em um clique.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- Painel: Conversões -->
+  <section id="panel-conv" class="panel">
+    <h3>Conversões</h3>
+    <div class="row">
+      <div>
+        <label for="conv-type">Tipo de conversão</label>
+        <select id="conv-type">
+          <option value="d2b">Decimal → Binário</option>
+          <option value="b2d">Binário → Decimal</option>
+          <option value="d2h">Decimal → Hexadecimal</option>
+          <option value="h2d">Hexadecimal → Decimal</option>
+          <option value="b2h">Binário → Hexadecimal</option>
+          <option value="h2b">Hexadecimal → Binário</option>
+        </select>
+      </div>
+      <div>
+        <label for="conv-input">Valor de entrada</label>
+        <input id="conv-input" placeholder="Digite o valor" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <button id="conv-run">Converter</button>
+      </div>
+      <div>
+        <label>Saída</label>
+        <div id="conv-out" class="out"></div>
+      </div>
+    </div>
+    <div class="hint">Dica: valores binários aceitam apenas 0 e 1; hex é 0–9 e A–F.</div>
+  </section>
+
+  <!-- Painel: Lógica -->
+  <section id="panel-logic" class="panel">
+    <h3>Lógica Booleana</h3>
+    <div class="row">
+      <div>
+        <label for="a">Valor de a (0 ou 1)</label>
+        <select id="a">
+          <option>0</option>
+          <option>1</option>
+        </select>
+      </div>
+      <div>
+        <label for="b">Valor de b (0 ou 1)</label>
+        <select id="b">
+          <option>0</option>
+          <option>1</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <button id="logic-run">Mostrar</button>
+      </div>
+      <div>
+        <label>Resultado</label>
+        <div id="logic-out" class="out"></div>
+      </div>
+    </div>
+    <div class="hint">Visualiza AND, OR e NOT(a), NOT(b) exatamente como no console.</div>
+  </section>
+
+  <!-- Painel: Segurança -->
+  <section id="panel-sec" class="panel">
+    <h3>Segurança</h3>
+    <div class="row">
+      <div>
+        <label for="sec-text">Texto</label>
+        <textarea id="sec-text" rows="3" placeholder="Digite seu texto"></textarea>
+      </div>
+      <div>
+        <label>Resultados</label>
+        <div id="sec-out" class="out"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <button id="sec-run">Gerar Hash + Criptografar</button>
+      </div>
+      <div>
+        <div class="hint">AES-GCM usa chave e IV aleatórios (demonstração). O hash é SHA-256 em hex.</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Navegação por cards
+    const cards = document.querySelectorAll('.card');
+    const panels = {
+      conv: document.getElementById('panel-conv'),
+      logic: document.getElementById('panel-logic'),
+      sec: document.getElementById('panel-sec')
+    };
+    cards.forEach(c => c.addEventListener('click', () => {
+      const id = c.dataset.panel;
+      Object.values(panels).forEach(p => p.classList.remove('active'));
+      panels[id].classList.add('active');
+      panels[id].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+
+    // Conversões
+    const convType = document.getElementById('conv-type');
+    const convInput = document.getElementById('conv-input');
+    const convOut = document.getElementById('conv-out');
+    document.getElementById('conv-run').addEventListener('click', () => {
+      const v = convInput.value.trim();
+      const t = convType.value;
+      try {
+        let out = '';
+        if (t === 'd2b') {
+          const n = parseInt(v, 10);
+          if (isNaN(n)) throw new Error('Decimal inválido');
+          out = n.toString(2);
+        } else if (t === 'b2d') {
+          if (!/^([01]+)$/.test(v)) throw new Error('Binário inválido');
+          out = parseInt(v, 2).toString(10);
+        } else if (t === 'd2h') {
+          const n = parseInt(v, 10);
+          if (isNaN(n)) throw new Error('Decimal inválido');
+          out = n.toString(16);
+        } else if (t === 'h2d') {
+          if (!/^([0-9a-fA-F]+)$/.test(v)) throw new Error('Hex inválido');
+          out = parseInt(v, 16).toString(10);
+        } else if (t === 'b2h') {
+          if (!/^([01]+)$/.test(v)) throw new Error('Binário inválido');
+          out = parseInt(v, 2).toString(16);
+        } else if (t === 'h2b') {
+          if (!/^([0-9a-fA-F]+)$/.test(v)) throw new Error('Hex inválido');
+          out = parseInt(v, 16).toString(2);
+        }
+        convOut.textContent = out;
+      } catch (e) {
+        convOut.textContent = e.message;
+      }
+    });
+
+    // Lógica Booleana
+    const aSel = document.getElementById('a');
+    const bSel = document.getElementById('b');
+    const logicOut = document.getElementById('logic-out');
+    document.getElementById('logic-run').addEventListener('click', () => {
+      const a = parseInt(aSel.value, 10);
+      const b = parseInt(bSel.value, 10);
+      const and = (a === 1 && b === 1) ? 1 : 0;
+      const or  = (a === 1 || b === 1) ? 1 : 0;
+      const notA = (a === 1 ? 0 : 1);
+      const notB = (b === 1 ? 0 : 1);
+      logicOut.textContent = `a b | AND OR | NOT(a) NOT(b)\n${a} ${b} |  ${and}   ${or}  |    ${notA}      ${notB}`;
+    });
+
+    // Segurança: SHA-256 (hex) + AES-GCM (Base64)
+    async function sha256Hex(text) {
+      const enc = new TextEncoder();
+      const data = enc.encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      const bytes = new Uint8Array(digest);
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function toBase64(bytes) {
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+    async function encryptAESGCM(text) {
+      const enc = new TextEncoder();
+      const data = enc.encode(text);
+      const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 128 }, true, ['encrypt']);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+      const out = new Uint8Array(ct);
+      return { iv: toBase64(iv), ciphertext: toBase64(out) };
+    }
+    const secText = document.getElementById('sec-text');
+    const secOut = document.getElementById('sec-out');
+    document.getElementById('sec-run').addEventListener('click', async () => {
+      const txt = secText.value;
+      if (!txt) { secOut.textContent = 'Digite um texto.'; return; }
+      secOut.textContent = 'Processando...';
+      try {
+        const h = await sha256Hex(txt);
+        const enc = await encryptAESGCM(txt);
+        secOut.textContent = `Hash SHA-256: ${h}\nCriptografado (AES-GCM): ${enc.ciphertext}\nIV (base64): ${enc.iv}`;
+      } catch (e) {
+        secOut.textContent = 'Erro na parte de segurança';
+      }
+    });
+  </script>
+</body>
+</html>
